@@ -23,9 +23,12 @@ export async function uploadImage(): Promise<string> {
   // 2. 准备文件
   const fileName = sourceUri.split('/').pop() || `file_${Date.now()}`
   const cacheUri = `${context.cacheDir}/${fileName}`
-  const file = await fs.open(sourceUri)
-  fs.copyFileSync(file.fd, cacheUri)
-  fs.closeSync(file.fd)
+  const file: fs.File = await fs.open(sourceUri)
+  try {
+    await fs.copyFile(file.fd, cacheUri)
+  } finally {
+    await fs.close(file.fd)
+  }
 
   // 3. 执行上传（关键修正部分）
   return new Promise((resolve, reject) => { // 添加 resolve 参数
